@@ -33,6 +33,9 @@ npm install --omit=dev
 # ─── 3. Frontend Build ───────────────────────────────────────────────────────
 echo "🔨 3/5 Installing client dependencies & building frontend..."
 cd "${APP_DIR}/client"
+if [ -d "${WEB_DIST_DIR}" ] && [ ! -w "${WEB_DIST_DIR}" ]; then
+  sudo chown -R "$(whoami)":"$(whoami)" "${WEB_DIST_DIR}"
+fi
 npm install
 npm run build
 
@@ -40,7 +43,7 @@ npm run build
 echo "🔒 4/5 Setting static asset permissions for Nginx (${WEB_DIST_DIR})..."
 if [ -d "${WEB_DIST_DIR}" ]; then
   if [ "$EUID" -ne 0 ]; then
-    sudo chown -R www-data:www-data "${WEB_DIST_DIR}"
+    sudo chown -R "$(whoami)":www-data "${WEB_DIST_DIR}"
     sudo chmod -R 755 "${WEB_DIST_DIR}"
   else
     chown -R www-data:www-data "${WEB_DIST_DIR}"
