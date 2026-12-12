@@ -1,25 +1,99 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { Filter, X } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
 import SkeletonCard from '../components/SkeletonCard';
 import productService from '../services/productService';
+import { COLLECTION_GUIDES } from '../data/collectionGuides';
+import { useSeoMeta } from '../utils/seo';
 
 export default function Shop() {
+  const { collection } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
+  const activeGuide = collection ? COLLECTION_GUIDES[collection.toLowerCase()] : null;
+
   // Filters State
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [shape, setShape] = useState(searchParams.get('shape') || 'all');
+  const [category, setCategory] = useState(
+    activeGuide?.filter?.category || searchParams.get('category') || 'all'
+  );
+  const [shape, setShape] = useState(
+    activeGuide?.filter?.shape || searchParams.get('shape') || 'all'
+  );
   const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
-  
+
   const shapes = ['Almond', 'Coffin', 'Square', 'Stiletto', 'Oval'];
-  const categories = ['All', 'Solid Colors', 'French Tips', '3D Art', 'Y2K', 'Wedding'];
+  const categories = ['All', 'Bridal', 'Minimalist', 'Y2K Trendy', 'Festive', 'Daily Wear', 'French'];
+
+  useEffect(() => {
+    if (collection) {
+      const guide = COLLECTION_GUIDES[collection.toLowerCase()];
+      if (guide) {
+        setCategory(guide.filter.category || 'all');
+        setShape(guide.filter.shape || 'all');
+      } else {
+        setCategory(collection.toLowerCase());
+        setShape('all');
+      }
+    } else {
+      setCategory(searchParams.get('category') || 'all');
+      setShape(searchParams.get('shape') || 'all');
+    }
+  }, [collection, searchParams]);
+
+  const pageTitle = activeGuide
+    ? activeGuide.seoTitle
+    : collection
+      ? `${collection.replace(/-/g, ' ')} Press-On Nails | Polished By Anshika`
+      : 'Shop Handcrafted Press-On Nails | Polished By Anshika India';
+
+  const pageDescription = activeGuide
+    ? activeGuide.metaDescription
+    : 'Browse handcrafted custom press-on nails in India—Almond, Coffin, Square, Bridal & Minimalist sets with a free prep kit.';
+
+  const canonicalUrl = collection
+    ? `https://polishedbyanshika.in/shop/${collection.toLowerCase()}`
+    : 'https://polishedbyanshika.in/shop';
+
+  const breadcrumbItems = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://polishedbyanshika.in/' },
+    { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://polishedbyanshika.in/shop' },
+  ];
+  if (collection) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: activeGuide ? activeGuide.name : collection.replace(/-/g, ' '),
+      item: canonicalUrl,
+    });
+  }
+
+  useSeoMeta({
+    title: pageTitle,
+    description: pageDescription,
+    canonical: canonicalUrl,
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${canonicalUrl}#collection`,
+          name: activeGuide ? activeGuide.h1 : 'Shop All Press-On Nails',
+          description: pageDescription,
+          url: canonicalUrl,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        },
+      ],
+    },
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -28,7 +102,17 @@ export default function Shop() {
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await productService.getProducts({ category, shape, sort });
+      const queryParams = {};
+      if (category && category !== 'all') queryParams.category = category;
+      if (shape && shape !== 'all') {
+        // Capitalize first letter to match Product schema enum ('Almond', 'Coffin', etc.)
+        queryParams.shapes = shape.charAt(0).toUpperCase() + shape.slice(1);
+      }
+      if (sort === 'price_asc') queryParams.sortBy = 'price-asc';
+      else if (sort === 'price_desc') queryParams.sortBy = 'price-desc';
+      else if (sort === 'popular') queryParams.sortBy = 'popular';
+
+      const res = await productService.getProducts(queryParams);
       const itemsList = Array.isArray(res) ? res : (res?.data || res?.products || []);
       setProducts(Array.isArray(itemsList) ? itemsList : []);
     } catch (err) {
@@ -132,8 +216,66 @@ export default function Shop() {
       {/* Header */}
       <div className="bg-white/50 border-b border-rose-100 py-12 pt-32">
         <div className="container mx-auto px-6 text-center">
-          <h1 className="text-4xl md:text-5xl font-display font-bold mb-4 text-dark-800">Our Collection</h1>
-          <p className="text-dark-400">Discover hand-painted luxury press-on nails for every occasion.</p>
+          <nav aria-label="Breadcrumb" className="flex justify-center mb-4 text-xs sm:text-sm text-dark-400">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link to="/" className="hover:text-rose-500 transition-colors">Home</Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                {collection ? (
+                  <Link to="/shop" className="hover:text-rose-500 transition-colors">Shop</Link>
+                ) : (
+                  <span aria-current="page" className="text-dark-800 font-medium">Shop</span>
+                )}
+              </li>
+              {collection && (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-dark-800 font-medium capitalize">
+                    {activeGuide ? activeGuide.name : collection.replace(/-/g, ' ')}
+                  </li>
+                </>
+              )}
+            </ol>
+          </nav>
+          <h1 className="text-4xl md:text-5xl font-display font-bold mb-4 text-dark-800">
+            {activeGuide
+              ? activeGuide.h1
+              : collection
+                ? `${collection.replace(/-/g, ' ')} Collection`
+                : 'Our Collection'}
+          </h1>
+          <p className="text-dark-400 max-w-2xl mx-auto">
+            {activeGuide
+              ? activeGuide.subtitle
+              : 'Discover hand-painted luxury press-on nails for every occasion.'}
+          </p>
+
+          {/* Quick Collection Links */}
+          <div className="flex flex-wrap justify-center gap-2 mt-6">
+            <Link
+              to="/shop"
+              className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                !collection ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-dark-600 border-rose-100 hover:border-rose-300'
+              }`}
+            >
+              All Sets
+            </Link>
+            {Object.values(COLLECTION_GUIDES).map((g) => (
+              <Link
+                key={g.slug}
+                to={`/shop/${g.slug}`}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  collection?.toLowerCase() === g.slug
+                    ? 'bg-rose-500 text-white border-rose-500'
+                    : 'bg-white text-dark-600 border-rose-100 hover:border-rose-300'
+                }`}
+              >
+                {g.name}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -190,6 +332,23 @@ export default function Shop() {
             )}
           </div>
         </div>
+
+        {/* Collection Buying Guide Copy (300+ words for SEO & AEO) */}
+        {activeGuide && (
+          <section
+            id={`buying-guide-${activeGuide.slug}`}
+            className="mt-16 p-6 md:p-10 rounded-3xl bg-white border border-rose-100 shadow-card space-y-4"
+          >
+            <h2 className="text-2xl md:text-3xl font-display font-bold text-dark-800">
+              {activeGuide.buyingGuideHeading}
+            </h2>
+            <div className="space-y-4 text-sm md:text-base text-dark-500 leading-relaxed">
+              {activeGuide.buyingGuideParagraphs.map((para, idx) => (
+                <p key={idx}>{para}</p>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Mobile Filter Drawer */}

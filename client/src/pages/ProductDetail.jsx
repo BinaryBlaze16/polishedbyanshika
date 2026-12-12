@@ -13,6 +13,8 @@ import { formatINR, formatDate } from '../utils/formatCurrency';
 import toast from 'react-hot-toast';
 
 import usePublicSettings from '../hooks/usePublicSettings';
+import { useSeoMeta } from '../utils/seo';
+import { optimizeCloudinaryUrl } from '../utils/imageOptimizer';
 
 // ─── ProductReviews Sub-Component ─────────────────────────────────────────────
 function ProductReviews({ productId, totalRating, numReviews }) {
@@ -212,6 +214,93 @@ export default function ProductDetail() {
     });
   }, [slug]);
 
+  const reviewCount = Number(product?.numReviews ?? product?.reviewsCount ?? 0);
+  const ratingValue = Number(product?.ratings ?? product?.rating ?? 0);
+  const productUrl = product?.slug
+    ? `https://polishedbyanshika.in/product/${product.slug}`
+    : 'https://polishedbyanshika.in/shop';
+  const productImages = (product?.images || [])
+    .map((img) => optimizeCloudinaryUrl(img?.url || img))
+    .filter(Boolean);
+
+  const productSchema = product
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Product',
+            '@id': `${productUrl}#product`,
+            name: product.name,
+            description:
+              product.shortDescription ||
+              product.description ||
+              `Shop ${product.name} handcrafted custom press-on nails by Polished By Anshika with a free prep kit.`,
+            image: productImages.length > 0 ? productImages : ['https://polishedbyanshika.in/logo.png'],
+            sku: String(product._id || product.slug),
+            brand: {
+              '@type': 'Brand',
+              name: 'Polished By Anshika',
+            },
+            offers: {
+              '@type': 'Offer',
+              url: productUrl,
+              priceCurrency: 'INR',
+              price: Number(product.discountPrice || product.price),
+              availability:
+                product.stock === undefined || product.stock > 0
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/OutOfStock',
+              itemCondition: 'https://schema.org/NewCondition',
+            },
+            ...(reviewCount > 0 && ratingValue > 0
+              ? {
+                  aggregateRating: {
+                    '@type': 'AggregateRating',
+                    ratingValue: Number(ratingValue.toFixed(1)),
+                    reviewCount,
+                  },
+                }
+              : {}),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: 'https://polishedbyanshika.in/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Shop',
+                item: 'https://polishedbyanshika.in/shop',
+              },
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: product.name,
+                item: productUrl,
+              },
+            ],
+          },
+        ],
+      }
+    : null;
+
+  useSeoMeta({
+    title: product
+      ? `${product.name} | Handcrafted Press-On Nails — Polished By Anshika`
+      : 'Product Details | Polished By Anshika',
+    description: product
+      ? (product.shortDescription || product.description || '').slice(0, 155) ||
+        `Buy ${product.name} custom press-on nails online in India with free prep kit.`
+      : undefined,
+    canonical: product ? productUrl : undefined,
+    schema: productSchema,
+  });
+
   if (loading) return <div className="min-h-screen bg-[#FDF8F4] flex items-center justify-center"><div className="w-10 h-10 border-4 border-rose-500 border-t-transparent rounded-full animate-spin"></div></div>;
   if (!product) return <div className="min-h-screen bg-[#FDF8F4] text-dark-800 flex items-center justify-center">Product not found</div>;
 
@@ -258,9 +347,21 @@ export default function ProductDetail() {
       <Navbar />
       
       {/* Breadcrumbs */}
-      <div className="container mx-auto px-6 pt-24 md:pt-28 pb-6 text-sm text-dark-400">
-        <Link to="/" className="hover:text-rose-500">Home</Link> &gt; <Link to="/shop" className="hover:text-rose-500">Shop</Link> &gt; <span className="text-dark-800">{product.name}</span>
-      </div>
+      <nav aria-label="Breadcrumb" className="container mx-auto px-6 pt-24 md:pt-28 pb-6 text-sm text-dark-400">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li>
+            <Link to="/" className="hover:text-rose-500 transition-colors">Home</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link to="/shop" className="hover:text-rose-500 transition-colors">Shop</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-dark-800 font-medium truncate max-w-xs sm:max-w-md">
+            {product.name}
+          </li>
+        </ol>
+      </nav>
 
       <div className="container mx-auto px-6">
         <div className="flex flex-col lg:flex-row gap-12">

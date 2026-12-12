@@ -292,6 +292,9 @@ export default function Home() {
               <p className="text-dark-400">
                 Everything you need to measure your nails accurately, apply your set at home in minutes, and shop with confidence across India.
               </p>
+              <p className="text-xs text-dark-300 mt-3">
+                Last updated: <time dateTime="2026-12-13">December 13, 2026</time>
+              </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">

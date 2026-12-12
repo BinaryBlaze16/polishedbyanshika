@@ -22,6 +22,7 @@ const couponRoutes = require('./routes/couponRoutes');
 const customRequestRoutes = require('./routes/customRequestRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const settingRoutes = require('./routes/settingRoutes');
+const sitemapRoutes = require('./routes/sitemapRoutes');
 
 // ─── Environment Variables Validation ───────────────────────────────────────
 const requiredEnvVars = [
@@ -152,6 +153,9 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// ─── Dynamic XML Sitemap ─────────────────────────────────────────────────────
+app.use('/', sitemapRoutes);
 
 // ─── API Routes ──────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
