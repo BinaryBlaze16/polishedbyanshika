@@ -18,7 +18,7 @@ const Footer = () => {
           {/* Brand Col */}
           <div className="space-y-5">
             <Link to="/" className="flex items-center gap-3">
-              <img src={logoImg} alt={settings.businessName} className="h-12 w-12 rounded-full object-cover border border-white/20" />
+              <img src={logoImg} alt={settings.businessName} width="48" height="48" loading="lazy" className="h-12 w-12 rounded-full object-cover border border-white/20" />
               <span className="font-display text-xl font-bold bg-gradient-to-r from-rose-300 to-gold-400 bg-clip-text text-transparent">
                 {settings.businessName}
               </span>
@@ -142,8 +142,14 @@ const Footer = () => {
             <div className="mt-6">
               <h4 className="text-white text-xs font-semibold mb-3 uppercase tracking-wider">Newsletter</h4>
               <form className="flex" onSubmit={(e) => e.preventDefault()}>
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email address for newsletter
+                </label>
                 <input
+                  id="footer-newsletter-email"
+                  name="email"
                   type="email"
+                  autoComplete="email"
                   placeholder="Your email"
                   className="bg-white/5 border border-white/10 rounded-l-xl px-3 py-2 text-xs w-full focus:outline-none focus:border-rose-400/50 text-white placeholder-white/30"
                 />

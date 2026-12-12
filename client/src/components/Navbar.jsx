@@ -76,6 +76,9 @@ const Navbar = () => {
                 <img 
                   src={logoImg} 
                   alt={settings.businessName} 
+                  width="48"
+                  height="48"
+                  loading="eager"
                   className="h-10 w-10 md:h-12 md:w-12 rounded-full object-cover border border-rose-500/20 shadow-sm group-hover:scale-105 transition-transform" 
                 />
                 <span className="font-display text-lg md:text-2xl font-bold bg-gradient-to-r from-rose-500 to-rose-600 bg-clip-text text-transparent tracking-tight">
@@ -115,6 +118,7 @@ const Navbar = () => {
                 onClick={() => setIsSearchOpen(true)}
                 className="p-2 text-dark-500 hover:text-rose-500 transition-colors rounded-full hover:bg-rose-50"
                 title="Search"
+                aria-label="Search press-on nails"
               >
                 <Search size={20} />
               </button>
@@ -124,6 +128,7 @@ const Navbar = () => {
                 to="/wishlist" 
                 className="p-2 text-dark-500 hover:text-rose-500 transition-colors relative rounded-full hover:bg-rose-50"
                 title="Wishlist"
+                aria-label="View wishlist"
               >
                 <Heart size={20} />
                 {wishlistItems.length > 0 && (
@@ -138,6 +143,7 @@ const Navbar = () => {
                 to="/cart" 
                 className="p-2 text-dark-500 hover:text-rose-500 transition-colors relative rounded-full hover:bg-rose-50"
                 title="Shopping Cart"
+                aria-label="View shopping cart"
               >
                 <ShoppingCart size={20} />
                 {itemCount > 0 && (
@@ -155,6 +161,7 @@ const Navbar = () => {
                 <div className="relative" ref={userMenuRef}>
                   <button 
                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                    aria-label="Open account menu"
                     className="flex items-center gap-2 p-1 rounded-full border border-rose-200 bg-white hover:border-rose-400 transition-all shadow-xs"
                   >
                     <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-500 to-rose-400 text-white font-semibold text-sm flex items-center justify-center shadow-sm">
@@ -250,12 +257,13 @@ const Navbar = () => {
             <div className="md:hidden flex items-center space-x-3">
               <button 
                 onClick={() => setIsSearchOpen(true)}
+                aria-label="Search press-on nails"
                 className="p-2 text-dark-600 hover:text-rose-500 transition-colors"
               >
                 <Search size={22} />
               </button>
 
-              <Link to="/cart" className="p-2 text-dark-600 relative">
+              <Link to="/cart" aria-label="View shopping cart" className="p-2 text-dark-600 relative">
                 <ShoppingCart size={22} />
                 {itemCount > 0 && (
                   <span className="absolute top-0 right-0 bg-rose-500 text-white text-[10px] font-bold rounded-full h-4.5 w-4.5 min-w-[18px] flex items-center justify-center shadow-xs">
@@ -266,6 +274,7 @@ const Navbar = () => {
 
               <button 
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 className="p-2 text-dark-700 hover:text-rose-500 transition-colors"
               >
                 {isMobileMenuOpen ? <X size={26} /> : <Menu size={26} />}
@@ -289,11 +298,12 @@ const Navbar = () => {
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-5 border-b border-rose-100 bg-white">
             <div className="flex items-center gap-2">
-              <img src={logoImg} alt="Logo" className="h-8 w-8 rounded-full object-cover" />
+              <img src={logoImg} alt="Logo" width="32" height="32" loading="lazy" className="h-8 w-8 rounded-full object-cover" />
               <span className="font-display font-bold text-dark-800 text-base">Polished by Anshika</span>
             </div>
             <button 
               onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Close navigation menu"
               className="p-2 text-dark-400 hover:text-dark-700 rounded-full hover:bg-rose-50"
             >
               <X size={20} />
@@ -303,8 +313,8 @@ const Navbar = () => {
           {/* Drawer Links */}
           <div className="flex-1 p-6 overflow-y-auto space-y-5">
             
-            {/* User Info / Auth Banner inside Drawer */}
-            {isAuthenticated ? (
+            {/* User Info / Auth Banner inside Drawer (only mounted when drawer is open to keep auth prompts out of top DOM flow) */}
+            {isMobileMenuOpen && (isAuthenticated ? (
               <div className="bg-white p-4 rounded-2xl border border-rose-100 shadow-sm mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-rose-400 text-white font-bold flex items-center justify-center">
@@ -337,7 +347,7 @@ const Navbar = () => {
                   </Link>
                 </div>
               </div>
-            )}
+            ))}
 
             <div className="space-y-3">
               <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between text-base font-semibold text-dark-800 hover:text-rose-500 py-1">
@@ -401,6 +411,7 @@ const Navbar = () => {
               </h3>
               <button 
                 onClick={() => setIsSearchOpen(false)}
+                aria-label="Close search modal"
                 className="p-1.5 text-dark-400 hover:text-dark-800 rounded-full hover:bg-rose-50 transition-colors"
               >
                 <X size={20} />
@@ -408,7 +419,12 @@ const Navbar = () => {
             </div>
             
             <form onSubmit={handleSearchSubmit} className="flex gap-2">
+              <label htmlFor="navbar-search-input" className="sr-only">
+                Search press-on nails
+              </label>
               <input
+                id="navbar-search-input"
+                name="search"
                 type="text"
                 autoFocus
                 placeholder="Search designs e.g. French, Cateye, Glitter..."

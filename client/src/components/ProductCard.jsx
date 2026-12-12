@@ -6,6 +6,7 @@ import useCartStore from '../store/useCartStore';
 import { formatINR } from '../utils/formatCurrency';
 import StarRating from './StarRating';
 import { showSuccess } from './Toast';
+import { optimizeCloudinaryUrl } from '../utils/imageOptimizer';
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -51,14 +52,18 @@ const ProductCard = ({ product }) => {
       {/* Image Section */}
       <div className="relative aspect-square overflow-hidden bg-linen-100">
         <img 
-          src={product.images?.[0]?.url || 'https://via.placeholder.com/400?text=No+Image'} 
+          src={optimizeCloudinaryUrl(product.images?.[0]?.url, 'https://via.placeholder.com/400?text=No+Image')} 
           alt={product.name}
+          width="400"
+          height="400"
+          loading="lazy"
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
         />
         
         {/* Wishlist Button */}
         <button 
           onClick={handleWishlistToggle}
+          aria-label={isWished ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm border border-rose-100 hover:bg-white transition-colors z-10 shadow-sm"
         >
           <Heart 
@@ -115,6 +120,7 @@ const ProductCard = ({ product }) => {
           
           <button 
             onClick={handleAddToCart}
+            aria-label={`Add ${product.name} to cart`}
             className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-500 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all duration-300 group/btn"
           >
             <ShoppingCart size={18} className="group-hover/btn:scale-110 transition-transform" />
